@@ -1,0 +1,71 @@
+@model ExamResultInputModel
+@{
+    var resultId = ViewData["ResultId"] is int id ? id : (int?)null;
+    var isEdit = resultId.HasValue;
+    var actionUrl = isEdit
+        ? Url.Action("Update", "Results", new { id = resultId })
+        : Url.Action("Create", "Results");
+}
+
+<div class="modal-header app-modal-header">
+    <div>
+        <div class="modal-eyebrow">QUẢN LÝ KẾT QUẢ THI</div>
+        <h2 class="modal-title">@((isEdit ? "Cập nhật" : "Thêm mới") + " kết quả")</h2>
+        <p class="modal-subtitle">Nhập đầy đủ thông tin sinh viên và điểm thi.</p>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+</div>
+<form id="result-form" action="@actionUrl" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div class="modal-body app-modal-body">
+        <div id="form-error" class="alert alert-danger d-none" role="alert"></div>
+        <div class="form-section-label">THÔNG TIN SINH VIÊN</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="StudentCode"></label>
+                <input asp-for="StudentCode" class="form-control" placeholder="VD: CNTT001" maxlength="20" />
+                <span asp-validation-for="StudentCode" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="StudentName"></label>
+                <input asp-for="StudentName" class="form-control" placeholder="Nhập họ và tên" maxlength="100" />
+                <span asp-validation-for="StudentName" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="ClassName"></label>
+                <input asp-for="ClassName" class="form-control" placeholder="VD: CNTT K21A" maxlength="50" />
+                <span asp-validation-for="ClassName" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Subject"></label>
+                <input asp-for="Subject" class="form-control" placeholder="VD: Cơ sở dữ liệu" maxlength="100" />
+                <span asp-validation-for="Subject" class="field-error"></span>
+            </div>
+        </div>
+        <div class="form-section-label exam-section-label">KẾT QUẢ BÀI THI</div>
+        <div class="form-grid form-grid-exam">
+            <div class="form-field">
+                <label asp-for="ExamDate"></label>
+                <input asp-for="ExamDate" type="date" class="form-control" />
+                <span asp-validation-for="ExamDate" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Score"></label>
+                <div class="score-input-wrap">
+                    <input asp-for="Score" type="number" class="form-control" min="0" max="10" step="0.1" placeholder="0.0" />
+                    <span>/ 10</span>
+                </div>
+                <span asp-validation-for="Score" class="field-error"></span>
+            </div>
+            <div class="form-field form-field-notes">
+                <label asp-for="Notes"></label>
+                <input asp-for="Notes" class="form-control" placeholder="Thông tin bổ sung (không bắt buộc)" maxlength="300" />
+                <span asp-validation-for="Notes" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer app-modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary submit-result"><span class="submit-label">@((isEdit ? "Lưu thay đổi" : "Thêm kết quả"))</span></button>
+    </div>
+</form>

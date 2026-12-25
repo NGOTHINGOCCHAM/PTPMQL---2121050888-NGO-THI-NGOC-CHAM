@@ -1,0 +1,124 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan kết quả thi";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> BẢNG ĐIỀU KHIỂN</div>
+        <h1>Kết quả thi <span class="heading-accent">Công nghệ thông tin</span></h1>
+        <p class="heading-subtitle">Theo dõi, tra cứu và quản lý kết quả học tập của sinh viên.</p>
+    </div>
+    <div class="heading-actions">
+        <a id="export-button" class="btn btn-outline-secondary export-button" href="/results/export">
+            <span class="download-glyph">↓</span> Xuất Excel / CSV
+        </a>
+        <button id="create-button" class="btn btn-primary create-button" type="button">
+            <span class="plus-glyph">+</span> Thêm kết quả
+        </button>
+    </div>
+</section>
+
+<section class="stat-grid" aria-label="Thống kê kết quả thi">
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">TỔNG BÀI THI</span><span class="stat-icon icon-blue">▤</span></div>
+        <div class="stat-value" id="stat-total">@Model.TotalResults</div>
+        <div class="stat-caption">Kết quả trong hệ thống</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">ĐIỂM TRUNG BÌNH</span><span class="stat-icon icon-violet">◉</span></div>
+        <div class="stat-value"><span id="stat-average">@Model.AverageScore.ToString("0.0")</span><small>/ 10</small></div>
+        <div class="stat-caption">Tính trên tất cả bài thi</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">ĐẠT YÊU CẦU</span><span class="stat-icon icon-green">✓</span></div>
+        <div class="stat-value" id="stat-passed">@Model.PassedResults</div>
+        <div class="stat-caption"><span class="caption-good">Điểm từ 5.0 trở lên</span></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">CẦN CẢI THIỆN</span><span class="stat-icon icon-amber">↗</span></div>
+        <div class="stat-value" id="stat-improve">@Model.NeedsImprovement</div>
+        <div class="stat-caption">Điểm dưới 5.0</div>
+    </article>
+</section>
+
+<section class="results-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Danh sách kết quả</h2>
+            <p>Tra cứu và cập nhật điểm thi sinh viên</p>
+        </div>
+        <span class="record-count"><span class="record-dot"></span><span id="filtered-count">—</span> kết quả</span>
+    </div>
+
+    <div class="filter-row">
+        <label class="search-box">
+            <span class="search-glyph">⌕</span>
+            <input id="search-input" type="search" placeholder="Tìm mã SV, họ tên, môn thi..." autocomplete="off" />
+            <kbd>⌘ K</kbd>
+        </label>
+        <label class="filter-select-wrap">
+            <span class="visually-hidden">Lọc theo lớp</span>
+            <select id="class-filter" class="form-select">
+                <option value="">Tất cả lớp</option>
+                @foreach (var className in Model.Classes)
+                {
+                    <option value="@className">@className</option>
+                }
+            </select>
+        </label>
+        <label class="filter-select-wrap grade-filter-wrap">
+            <span class="visually-hidden">Lọc theo xếp loại</span>
+            <select id="grade-filter" class="form-select">
+                <option value="">Tất cả xếp loại</option>
+                <option value="excellent">Giỏi (8.5 - 10)</option>
+                <option value="good">Khá (7 - dưới 8.5)</option>
+                <option value="pass">Đạt (5 - dưới 7)</option>
+                <option value="improve">Cần cải thiện (dưới 5)</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table results-table">
+            <thead>
+                <tr>
+                    <th>SINH VIÊN</th>
+                    <th>LỚP</th>
+                    <th>MÔN THI</th>
+                    <th>NGÀY THI</th>
+                    <th class="text-center">ĐIỂM</th>
+                    <th>XẾP LOẠI</th>
+                    <th class="text-end">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <tr><td colspan="7" class="table-loading"><span class="spinner-border spinner-border-sm"></span> Đang tải dữ liệu…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="table-bottom">
+        <span id="page-summary">Đang tải kết quả</span>
+        <nav id="pagination" class="pagination-wrap" aria-label="Phân trang"></nav>
+    </div>
+</section>
+
+<div class="modal fade" id="result-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content app-modal-content" id="result-modal-content"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="delete-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content app-modal-content delete-dialog">
+            <div class="delete-symbol">!</div>
+            <h2>Xóa kết quả thi?</h2>
+            <p>Thao tác này sẽ xóa vĩnh viễn kết quả của <strong id="delete-student-name"></strong>.</p>
+            <div class="delete-actions">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete">Xóa kết quả</button>
+            </div>
+        </div>
+    </div>
+</div>
